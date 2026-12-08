@@ -1,4 +1,4 @@
-name: Android APK Olustur
+name: Zip Ac ve APK Olustur
 
 on:
   push:
@@ -9,8 +9,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Kodu Indir
+      - name: Depoyu Indir
         uses: actions/checkout@v4
+
+      - name: Zip Dosyasini Otomatik Cikart
+        run: |
+          if ls *.zip 1> /dev/null 2>&1; then
+            mkdir -p build_src
+            for f in *.zip; do
+              unzip -o "$f" -d build_src
+            done
+          fi
 
       - name: JDK 17 Kur
         uses: actions/setup-java@v4
@@ -23,11 +32,25 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Debug APK Derle
-        run: gradle assembleDebug --no-daemon
+      - name: APK Derle
+        run: |
+          SEARCH_ROOT="."
+          if [ -d "build_src" ]; then
+            SEARCH_ROOT="build_src"
+          fi
+          SETTINGS_FILE=$(find "$SEARCH_ROOT" -name 'settings.gradle.kts' -o -name 'settings.gradle' | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "Hata: settings.gradle.kts bulunamadi!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "Proje klasoru: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
           name: VideoIndir-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          
