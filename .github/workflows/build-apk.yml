@@ -32,7 +32,7 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: APK Derle
+      - name: Kucultulmus Release APK Derle
         run: |
           SEARCH_ROOT="."
           if [ -d "build_src" ]; then
@@ -46,11 +46,11 @@ jobs:
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           echo "Proje klasoru: $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          gradle assembleDebug --no-daemon
+          gradle assembleRelease --no-daemon
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: VideoIndir-APK
-          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          name: Indir-APK
+          path: "**/app/build/outputs/apk/release/app-release.apk"
           
