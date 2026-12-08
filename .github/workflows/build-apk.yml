@@ -1,4 +1,4 @@
-name: APK Oluştur (Riyâzü's-Sâlihîn)
+name: Android APK Olustur
 
 on:
   push:
@@ -6,47 +6,28 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Depoyu indir
-        uses: actions/checkout@v5
+      - name: Kodu Indir
+        uses: actions/checkout@v4
 
-      - name: ZIP varsa otomatik çıkar
-        run: |
-          ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
-          if [ -n "$ZIP_FILE" ]; then
-            echo "Bulunan ZIP: $ZIP_FILE"
-            rm -rf build_src
-            mkdir -p build_src
-            unzip -qo "$ZIP_FILE" -d build_src
-            echo "BUILD_DIR=build_src" >> $GITHUB_ENV
-          else
-            echo "BUILD_DIR=." >> $GITHUB_ENV
-          fi
-
-      - name: Java 17 kur
-        uses: actions/setup-java@v5
+      - name: JDK 17 Kur
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
 
-      - name: Gradle 8.7 kur
+      - name: Gradle Kur
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: APK derle
-        working-directory: ${{ env.BUILD_DIR }}
+      - name: Debug APK Derle
         run: gradle assembleDebug --no-daemon
 
-      - name: APK dosyasını hazırla
-        run: cp "${{ env.BUILD_DIR }}/app/build/outputs/apk/debug/app-debug.apk" RiyazusSalihin.apk
-
-      - name: APK dosyasını indirilebilir yükle
+      - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: İndirici-APK
-          path: indirici.apk
-          retention-days: 30
+          name: VideoIndir-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
